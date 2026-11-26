@@ -1,19 +1,30 @@
-
 import os
 from pathlib import Path
-import dj_database_url
 
-# Base directory
+import dj_database_url
+import cloudinary
+import cloudinary_storage
+
+from dotenv import load_dotenv
+# ==========================================
+# BASE DIRECTORY
+# ==========================================
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+load_dotenv(BASE_DIR / '.env')
 
-# Security settings
+# ==========================================
+# SECURITY
+# ==========================================
+
 SECRET_KEY = os.environ.get(
     'DJANGO_SECRET_KEY',
     'django-insecure-local-development-only-key'
 )
 
 DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
+
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -23,6 +34,7 @@ ALLOWED_HOSTS = [
     ).split(',')
     if host.strip()
 ]
+
 
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
@@ -34,7 +46,10 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 
-# Installed applications
+# ==========================================
+# INSTALLED APPS
+# ==========================================
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -43,15 +58,23 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    # Cloudinary
+    'cloudinary_storage',
+    'cloudinary',
+
+    # ShopKart app
     'products',
 ]
 
 
-# Middleware
+# ==========================================
+# MIDDLEWARE
+# ==========================================
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
 
-    # WhiteNoise for static files
+    # Static files
     'whitenoise.middleware.WhiteNoiseMiddleware',
 
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -63,11 +86,17 @@ MIDDLEWARE = [
 ]
 
 
-# Main URL configuration
+# ==========================================
+# URL CONFIGURATION
+# ==========================================
+
 ROOT_URLCONF = 'ecommerce.urls'
 
 
-# Template configuration
+# ==========================================
+# TEMPLATES
+# ==========================================
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -85,11 +114,17 @@ TEMPLATES = [
 ]
 
 
+# ==========================================
 # WSGI
+# ==========================================
+
 WSGI_APPLICATION = 'ecommerce.wsgi.application'
 
 
-# Database configuration
+# ==========================================
+# DATABASE
+# ==========================================
+
 DATABASE_URL = os.environ.get('DATABASE_URL')
 
 if DATABASE_URL:
@@ -101,7 +136,6 @@ if DATABASE_URL:
         )
     }
 else:
-    # Local development database
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -110,24 +144,34 @@ else:
     }
 
 
-# Password validation
+# ==========================================
+# PASSWORD VALIDATION
+# ==========================================
+
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        'NAME':
+        'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'NAME':
+        'django.contrib.auth.password_validation.MinimumLengthValidator',
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        'NAME':
+        'django.contrib.auth.password_validation.CommonPasswordValidator',
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        'NAME':
+        'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
 
 
-# Language and timezone
+# ==========================================
+# LANGUAGE / TIMEZONE
+# ==========================================
+
 LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'Asia/Kolkata'
@@ -137,42 +181,83 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files
+# ==========================================
+# STATIC + CLOUDINARY MEDIA STORAGE
+# ==========================================
+
 STATIC_URL = '/static/'
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+
+
+
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': os.environ.get('CLOUDINARY_CLOUD_NAME', ''),
+    'API_KEY': os.environ.get('CLOUDINARY_API_KEY', ''),
+    'API_SECRET': os.environ.get('CLOUDINARY_API_SECRET', ''),
+
+    # Important: prevent Django adding /media/ to image URLs
+    'PREFIX': '',
+}
+
+
+
 STORAGES = {
     'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        'BACKEND':
+        'cloudinary_storage.storage.MediaCloudinaryStorage',
     },
+
     'staticfiles': {
-        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+        'BACKEND':
+        'whitenoise.storage.CompressedManifestStaticFilesStorage',
     },
 }
 
 
-# Product image configuration
+# ==========================================
+# MEDIA
+# ==========================================
+
 MEDIA_URL = '/media/'
 
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
-# Email configuration
+# ==========================================
+# EMAIL
+# ==========================================
+
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 
-# Default primary key
+# ==========================================
+# DEFAULT PRIMARY KEY
+# ==========================================
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-# Razorpay TEST MODE settings
-RAZORPAY_KEY_ID = os.environ.get('RAZORPAY_KEY_ID', '')
+# ==========================================
+# RAZORPAY TEST MODE
+# ==========================================
 
-RAZORPAY_KEY_SECRET = os.environ.get('RAZORPAY_KEY_SECRET', '')
+RAZORPAY_KEY_ID = os.environ.get(
+    'RAZORPAY_KEY_ID',
+    ''
+)
+
+RAZORPAY_KEY_SECRET = os.environ.get(
+    'RAZORPAY_KEY_SECRET',
+    ''
+)
 
 
-# Login settings
+# ==========================================
+# LOGIN
+# ==========================================
+
 LOGIN_URL = '/login/'
 
 LOGIN_REDIRECT_URL = '/dashboard/'
@@ -180,8 +265,15 @@ LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
 
 
-# Render HTTPS settings
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# ==========================================
+# RENDER HTTPS
+# ==========================================
+
+SECURE_PROXY_SSL_HEADER = (
+    'HTTP_X_FORWARDED_PROTO',
+    'https'
+)
+
 
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
