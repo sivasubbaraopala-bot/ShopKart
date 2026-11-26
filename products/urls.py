@@ -23,4 +23,11 @@ urlpatterns = [
     path('register/', views.register, name='register'),
     path('login/', views.customer_login, name='login'),
     path('logout/', views.customer_logout, name='logout'),
+
+
+path(
+    'products-export/',
+    views.export_products,
+    name='export_products'
+),
 ]

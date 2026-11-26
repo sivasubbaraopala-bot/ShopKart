@@ -11,6 +11,9 @@ from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
+from django.http import JsonResponse
+from django.contrib.admin.views.decorators import staff_member_required
+from django.views.decorators.http import require_GET
 
 from .models import Product, Order, OrderItem
 from .forms import RegisterForm
@@ -805,3 +808,42 @@ def order_success(request, order_id):
         'products/order_success.html',
         context
     )
+
+# --------------------------------------------------
+# 15. EXPORT PRODUCTS (STAFF ONLY)
+# --------------------------------------------------
+
+@staff_member_required
+@require_GET
+def export_products(request):
+
+    products = Product.objects.all().order_by('id')
+
+    product_data = []
+
+    for product in products:
+
+        image_name = ''
+        image_url = ''
+
+        if product.image:
+            image_name = product.image.name
+
+            try:
+                image_url = product.image.url
+            except ValueError:
+                image_url = ''
+
+        product_data.append({
+            'name': product.name,
+            'description': product.description,
+            'price': str(product.price),
+            'stock': product.stock,
+            'image_name': image_name,
+            'image_url': image_url,
+        })
+
+    return JsonResponse({
+        'total_products': len(product_data),
+        'products': product_data,
+    })
